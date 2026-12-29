@@ -4,7 +4,18 @@ import process from 'node:process'
 import { cleanBuildOutputDir, getWorkerAssetsDir, readBuildOutput, writeAssets, writeRootConfig, writeWorkerConfig } from '@cloudflare/build-output-utils'
 import config from '../cloudflare.config.ts'
 
-export const staticRoutes = ['/', '/table', '/zh-Hant', '/zh-Hant/table', '/zh-Hans', '/zh-Hans/table', '/en', '/en/table', '/ja', '/ja/table']
+export const staticRoutes = [
+  '/',
+  '/table',
+  '/zh-Hant',
+  '/zh-Hant/table',
+  '/zh-Hans',
+  '/zh-Hans/table',
+  '/en',
+  '/en/table',
+  '/ja',
+  '/ja/table',
+]
 
 export async function packageStatic(root: string, revision: string, bindDomain = false) {
   if (!/^[a-f0-9]{40}$/.test(revision)) {
@@ -22,8 +33,21 @@ export async function packageStatic(root: string, revision: string, bindDomain =
   await readFile(resolve(sourceDirectory, '404.html'))
   await cleanBuildOutputDir(root)
   await writeAssets({ root, sourceDirectory })
-  await writeWorkerConfig({ root, config: { ...config.worker, ...(bindDomain ? { domains: ['lingder.olimak.dev'] } : {}) } })
-  await writeRootConfig(root, {}, { isPreview: false, mode: 'production' })
+  await writeWorkerConfig({
+    root,
+    config: {
+      ...config.worker,
+      ...(bindDomain
+        ? {
+            domains: ['lingder.olimak.dev'],
+          }
+        : {}),
+    },
+  })
+  await writeRootConfig({
+    root,
+    buildContext: { isPreview: false, mode: 'production' },
+  })
   await writeFile(resolve(getWorkerAssetsDir(root), 'deployment.json'), `${JSON.stringify({ revision })}\n`)
   return readBuildOutput(root)
 }

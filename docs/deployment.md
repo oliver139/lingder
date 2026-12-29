@@ -43,7 +43,7 @@ DEPLOY_REVISION=$(git rev-parse HEAD) pnpm deploy:package
 pnpm deploy:check
 ```
 
-`deploy:package` uses Cloudflare's build-output utilities to create an assets-only package; `deploy:check` does not upload or publish it. Both deployment dependencies are pinned because `cf` is currently beta. Do not run bare `cf build` or `cf deploy`: framework autodetection can build a server-rendered Nuxt app instead of this SSG package. Use `--prebuilt --mode production` for deployment. The unused transitive `workerd` install script is explicitly denied in pnpm's build policy; this pipeline does not run a Worker locally.
+`deploy:package` uses Cloudflare's build-output utilities to create an assets-only package; `deploy:check` does not upload or publish it. Both deployment dependencies are pinned to use Cloudflare Build Output v1. Do not run bare `cf build` or `cf deploy`: framework autodetection can build a server-rendered Nuxt app instead of this SSG package. Use `--prebuilt --mode production` for deployment. The unused transitive `workerd` install script is explicitly denied in pnpm's build policy; this pipeline does not run a Worker locally.
 
 ## First release and custom domain
 
