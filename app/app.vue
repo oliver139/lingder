@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import * as locales from '@nuxt/ui/locale'
+import { en, zh_cn, zh_tw } from '@nuxt/ui/locale'
 
+// Let Nuxt UI load Japanese on demand through its i18n integration.
+const locales = { en, ja: undefined, zh_cn, zh_tw }
 const { locale, localeProperties, setLocale } = useI18n()
 const route = useRoute()
 const rememberedLocale = useCookie<string>('lingder.locale', {

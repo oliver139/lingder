@@ -1,10 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import App from '../app/app.vue'
 
 afterEach(() => {
-  for (const name of ['useI18n', 'useRoute', 'useCookie', 'useLocaleHead', 'useHead', 'onNuxtReady']) {
+  for (const name of [
+    'useI18n',
+    'useRoute',
+    'useCookie',
+    'useLocaleHead',
+    'useHead',
+    'onNuxtReady',
+  ]) {
     Reflect.deleteProperty(globalThis, name)
   }
 })
@@ -13,12 +20,17 @@ function setup(path = '/', saved?: string, initialLocale = 'zh-Hant') {
   const route = ref({ path })
   const cookie = ref(saved)
   const locale = ref(initialLocale)
+  const uiCodes: Record<string, string> = { 'zh-Hant': 'zh_tw', 'zh-Hans': 'zh_cn' }
   let ready: () => void = vi.fn()
   const setLocale = vi.fn(async (value: string) => {
     locale.value = value
     route.value.path = `/${value}/`
   })
-  vi.stubGlobal('useI18n', () => ({ locale, localeProperties: { nuxtUiCode: 'zh_tw' }, setLocale }))
+  vi.stubGlobal('useI18n', () => ({
+    locale,
+    localeProperties: computed(() => ({ nuxtUiCode: uiCodes[locale.value] ?? locale.value })),
+    setLocale,
+  }))
   vi.stubGlobal('useRoute', () => route.value)
   vi.stubGlobal('useCookie', () => cookie)
   vi.stubGlobal('useLocaleHead', () => ref({ htmlAttrs: {}, link: [], meta: [] }))
@@ -27,10 +39,44 @@ function setup(path = '/', saved?: string, initialLocale = 'zh-Hant') {
     ready = callback
   })
   const wrapper = mount(App, {
-    global: { stubs: { UApp: { template: '<div><slot /></div>' }, NuxtLayout: true, NuxtPage: true, NuxtRouteAnnouncer: true } },
+    global: {
+      stubs: {
+        UApp: {
+          name: 'UApp',
+          props: ['locale'],
+          template: '<div><slot /></div>',
+        },
+        NuxtLayout: true,
+        NuxtPage: true,
+        NuxtRouteAnnouncer: true,
+      },
+    },
   })
-  return { route, cookie, locale, setLocale, ready: () => ready(), wrapper }
+  return {
+    route,
+    cookie,
+    locale,
+    setLocale,
+    ready: () => ready(),
+    wrapper,
+  }
 }
+
+it('lets Nuxt UI load Japanese and restores explicit locales when switching away', async () => {
+  const app = setup()
+  const provider = app.wrapper.getComponent({ name: 'UApp' })
+  expect(provider.props('locale')).toMatchObject({ code: 'zh-TW' })
+  app.locale.value = 'ja'
+  await flushPromises()
+  expect(provider.props('locale')).toBeUndefined()
+  app.locale.value = 'zh-Hans'
+  await flushPromises()
+  expect(provider.props('locale')).toMatchObject({ code: 'zh-CN' })
+  app.locale.value = 'en'
+  await flushPromises()
+  expect(provider.props('locale')).toMatchObject({ code: 'en' })
+  app.wrapper.unmount()
+})
 
 describe('remembered interface language', () => {
   it.each([undefined, 'invalid', 'zh', 'zh-Hant'])('defaults / to Chinese for preference %s', async (saved) => {
@@ -52,7 +98,15 @@ describe('remembered interface language', () => {
     expect(app.cookie.value).toBe(saved)
   })
 
-  it.each(['/en/', '/zh-Hant/', '/zh-Hans/', '/ja/', '/en/table', '/zh-Hans/table', '/ja'])('honors and remembers explicit URL %s', async (path) => {
+  it.each([
+    '/en/',
+    '/zh-Hant/',
+    '/zh-Hans/',
+    '/ja/',
+    '/en/table',
+    '/zh-Hans/table',
+    '/ja',
+  ])('honors and remembers explicit URL %s', async (path) => {
     const app = setup(path, 'ja', path.split('/')[1])
     app.ready()
     await flushPromises()
