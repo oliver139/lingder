@@ -16,14 +16,40 @@ async function setup() {
   const rate = vi.fn()
   const deck = studyDecks[0]!
   const screen = await render(StudyCard, {
-    props: { card: deck.cards[0]!, deck, readingDisplay: 'reveal', onRate: rate },
-    global: { mocks: { $t: (key: string) => key }, components: { UButton: defineComponent({ props: ['disabled', 'loading'], template: '<button :disabled="disabled || loading"><slot /></button>' }) } },
+    props: {
+      card: deck.cards[0]!,
+      deck,
+      readingDisplay: 'reveal',
+      onRate: rate,
+    },
+    global: {
+      mocks: {
+        $t: (key: string) => key,
+      },
+      components: {
+        UButton: defineComponent({
+          props: ['disabled', 'loading'],
+          template: '<button :disabled="disabled || loading"><slot /></button>',
+        }),
+      },
+    },
   })
-  return { rate, screen, card: page.getByRole('button', { name: 'study.cardLabel', exact: true }) }
+  return {
+    rate,
+    screen,
+    card: page.getByRole('button', { name: 'study.cardLabel', exact: true }),
+  }
 }
 
 function pointer(element: Element, type: string, x: number, y: number, id = 1) {
-  element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, isPrimary: true, button: 0, clientX: x, clientY: y }))
+  element.dispatchEvent(new PointerEvent(type, {
+    bubbles: true,
+    pointerId: id,
+    isPrimary: true,
+    button: 0,
+    clientX: x,
+    clientY: y,
+  }))
 }
 
 it.each([
@@ -40,7 +66,9 @@ it.each([
   pointer(element, 'pointermove', 150 + x, 150 + y)
   pointer(element, 'pointerup', 150 + x, 150 + y)
   pointer(element, 'pointerup', 150 + x, 150 + y)
-  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([['ja-hiragana-a', rating]])
+  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([
+    ['ja-hiragana-a', rating],
+  ])
 })
 
 it('returns short and cancelled drags without rating or revealing', async () => {
@@ -68,7 +96,9 @@ it('supports focus, Space/Enter reveal, arrow keys and prevents held-key duplica
   await expect.element(page.getByText('a', { exact: true })).toBeVisible()
   await userEvent.keyboard('{ArrowRight}')
   await userEvent.keyboard('{ArrowUp}')
-  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([['ja-hiragana-a', 'review']])
+  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([
+    ['ja-hiragana-a', 'review'],
+  ])
 })
 
 it('shows the card ring only for Tab navigation and hides it when rating with arrows', async () => {
@@ -118,14 +148,18 @@ it.each([
   const { card, rate } = await setup()
   await card.click()
   await userEvent.keyboard(`{${key}}`)
-  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([['ja-hiragana-a', rating]])
+  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([
+    ['ja-hiragana-a', rating],
+  ])
   await expect.element(card).toHaveFocus()
 })
 
 it('keeps focus and swipe controls as the stack shrinks to two cards and then one', async () => {
   const { screen, card, rate } = await setup()
   const deck = studyDecks[0]!
-  await screen.rerender({ upcoming: deck.cards.slice(1, 3).map(card => ({ ...card, deck })) })
+  await screen.rerender({
+    upcoming: deck.cards.slice(1, 3).map(card => ({ ...card, deck })),
+  })
   ;(card.element() as HTMLElement).focus()
 
   for (const index of [1, 2]) {
@@ -141,14 +175,21 @@ it('keeps focus and swipe controls as the stack shrinks to two cards and then on
   pointer(element, 'pointerdown', 150, 150)
   pointer(element, 'pointermove', 260, 150)
   pointer(element, 'pointerup', 260, 150)
-  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([[deck.cards[2]!.id, 'review']])
+  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([
+    [deck.cards[2]!.id, 'review'],
+  ])
 })
 
 it('ignores secondary pointers, lost capture, held keys and detached elements', async () => {
   const { card, rate, screen } = await setup()
   const element = card.element().parentElement!
   vi.spyOn(element, 'setPointerCapture').mockImplementation(() => undefined)
-  element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 5, isPrimary: false, button: 0 }))
+  element.dispatchEvent(new PointerEvent('pointerdown', {
+    bubbles: true,
+    pointerId: 5,
+    isPrimary: false,
+    button: 0,
+  }))
   pointer(element, 'pointerup', 150, 0, 5)
   pointer(element, 'pointerdown', 150, 150)
   pointer(element, 'pointermove', 270, 150, 2)
@@ -176,7 +217,9 @@ it('exposes the revealed reading as an accessible description', async () => {
 it('continues from the release position, fades offscreen, and promotes the existing next card', async () => {
   const { screen, card, rate } = await setup()
   const deck = studyDecks[0]!
-  await screen.rerender({ upcoming: deck.cards.slice(1, 3).map(card => ({ ...card, deck })) })
+  await screen.rerender({
+    upcoming: deck.cards.slice(1, 3).map(card => ({ ...card, deck })),
+  })
   const element = card.element().parentElement! as HTMLElement
   const next = document.querySelector(`[data-card-id="${deck.cards[1]!.id}"]`)!
   vi.spyOn(element, 'setPointerCapture').mockImplementation(() => undefined)
@@ -202,12 +245,17 @@ it('continues from the release position, fades offscreen, and promotes the exist
   pointer(element, 'pointerup', 150, 280)
   expect(rate).not.toHaveBeenCalled()
   animation.finish()
-  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([['ja-hiragana-a', 'review']])
+  await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([
+    ['ja-hiragana-a', 'review'],
+  ])
   const finalTransform = new DOMMatrix(getComputedStyle(element).transform)
   expect(finalTransform.m41).toBeGreaterThan(window.innerWidth)
   expect(Number(getComputedStyle(element).opacity)).toBe(0)
 
-  await screen.rerender({ card: deck.cards[1]!, upcoming: deck.cards.slice(2, 4).map(card => ({ ...card, deck })) })
+  await screen.rerender({
+    card: deck.cards[1]!,
+    upcoming: deck.cards.slice(2, 4).map(card => ({ ...card, deck })),
+  })
   expect(card.element().parentElement).toBe(next)
   await expect.element(card).toHaveFocus()
   expect(document.querySelector(`[data-card-id="${deck.cards[0]!.id}"]`)).toBeNull()
@@ -248,15 +296,25 @@ it.each(['left', 'right', 'up', 'down'])('fades while dragging toward the %s edg
   element.style.height = '450px'
   const bounds = element.parentElement!.parentElement!.getBoundingClientRect()
   const horizontal = direction === 'left' || direction === 'right'
-  const sign = direction === 'left' || direction === 'up' ? -1 : 1
+  const sign = direction === 'left' || direction === 'up'
+    ? -1
+    : 1
   const size = horizontal ? bounds.width : bounds.height
   const viewport = horizontal ? window.innerWidth : window.innerHeight
-  const center = horizontal ? bounds.left + size / 2 : bounds.top + size / 2
-  const edge = sign < 0 ? center : viewport - center
+  const center = horizontal
+    ? bounds.left + size / 2
+    : bounds.top + size / 2
+  const edge = sign < 0
+    ? center
+    : viewport - center
   const start = Math.max(0, edge - viewport * 0.3)
   const fadeDistance = edge + size / 2 - start
   pointer(element, 'pointerdown', 150, 150)
-  pointer(element, 'pointermove', 150 + (horizontal ? sign * start : 0), 150 + (horizontal ? 0 : sign * start))
+  pointer(element, 'pointermove', 150 + (horizontal
+    ? sign * start
+    : 0), 150 + (horizontal
+    ? 0
+    : sign * start))
   await expect.poll(() => Number(element.style.opacity)).toBe(1)
   const halfway = sign * (start + fadeDistance / 2)
   pointer(element, 'pointermove', 150 + (horizontal ? halfway : 0), 150 + (horizontal ? 0 : halfway))
@@ -287,7 +345,9 @@ it('prevents native selection dragging from taking over a card swipe', async () 
     expect(selection.toString()).toBe(selectedText)
     pointer(element, 'pointermove', 260, 150)
     pointer(element, 'pointerup', 260, 150)
-    await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([['ja-hiragana-a', 'review']])
+    await expect.poll(() => rate.mock.calls.map(call => call.slice(0, 2))).toEqual([
+      ['ja-hiragana-a', 'review'],
+    ])
   } finally {
     selection.removeAllRanges()
   }
@@ -300,7 +360,10 @@ it.each([
   { completed: true, reduced: true },
 ])('returns an undone card (completed: $completed, reduced motion: $reduced)', async ({ completed, reduced }) => {
   const matchMedia = window.matchMedia.bind(window)
-  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ ...matchMedia(query), matches: reduced }))
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
+    ...matchMedia(query),
+    matches: reduced,
+  }))
   const deck = studyDecks[0]!
   const fixture = defineComponent({
     components: { StudyCard },
@@ -317,7 +380,19 @@ it.each([
     },
     template: '<StudyCard v-if="index !== null" ref="stack" :card="deck.cards[index]" :deck="deck" :upcoming="deck.cards.slice(index + 1, index + 3).map(card => ({ ...card, deck }))" reading-display="visible" @busy="busy = $event" /><button :disabled="busy" @click="undo">Undo</button>',
   })
-  await render(fixture, { global: { mocks: { $t: (key: string) => key }, components: { UButton: defineComponent({ props: ['disabled', 'loading'], template: '<button :disabled="disabled || loading"><slot /></button>' }) } } })
+  await render(fixture, {
+    global: {
+      mocks: {
+        $t: (key: string) => key,
+      },
+      components: {
+        UButton: defineComponent({
+          props: ['disabled', 'loading'],
+          template: '<button :disabled="disabled || loading"><slot /></button>',
+        }),
+      },
+    },
+  })
   const next = document.querySelector(`[data-card-id="${deck.cards[1]!.id}"]`)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
   const restored = document.querySelector(`[data-card-id="${deck.cards[0]!.id}"]`) as HTMLElement
@@ -406,7 +481,12 @@ it('preloads only the active card, retains it while hidden, and loads promoted a
   expect(audio.preload).toBe('auto')
   expect(load).toHaveBeenCalledOnce()
   expect(play).not.toHaveBeenCalled()
-  await screen.rerender({ upcoming: [{ ...deck.cards[1]!, deck }], readingDisplay: 'visible' })
+  await screen.rerender({
+    upcoming: [
+      { ...deck.cards[1]!, deck },
+    ],
+    readingDisplay: 'visible',
+  })
   expect(load).toHaveBeenCalledOnce()
   await page.getByRole('button', { name: 'study.audio.play' }).click()
   expect(load).toHaveBeenCalledOnce()

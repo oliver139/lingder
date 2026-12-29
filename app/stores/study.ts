@@ -64,7 +64,10 @@ export const useStudyStore = defineStore('study', () => {
   function setSettings(settings: Partial<StudySettings>) {
     refreshDay()
     const previous = progress.value.settings
-    const next = { ...previous, ...settings }
+    const next = {
+      ...previous,
+      ...settings,
+    }
     progress.value.settings = next
     if (next.goal === previous.goal && next.script === previous.script && next.historical === previous.historical) {
       return
@@ -85,7 +88,13 @@ export const useStudyStore = defineStore('study', () => {
     if (!ready.value || current.value?.id !== id) {
       return
     }
-    const entry: UndoEntry = { mode: saved.value.mode, progress: JSON.parse(JSON.stringify(progress.value)) as ModeProgress, exit: exit ? { ...exit } : undefined }
+    const entry: UndoEntry = {
+      mode: saved.value.mode,
+      progress: JSON.parse(JSON.stringify(progress.value)) as ModeProgress,
+      exit: exit
+        ? { ...exit }
+        : undefined,
+    }
     undoHistory.value = [...undoHistory.value, entry]
     const session = progress.value.session
     session.queue.shift()
@@ -134,10 +143,34 @@ export const useStudyStore = defineStore('study', () => {
       return
     }
     const session = progress.value.session
-    progress.value.session = { ...emptySession(session.day), completed: session.completed, extra: true, extraCompleted: session.extraCompleted }
+    progress.value.session = {
+      ...emptySession(session.day),
+      completed: session.completed,
+      extra: true,
+      extraCompleted: session.extraCompleted,
+    }
     progress.value.session = reconcileSession(saved.value.mode, progress.value, localDay())
     undoHistory.value = []
   }
 
-  return { saved, ready, undoHistory, lastRating, progress, studiedCount, dailyCount, extraCount, current, initialize, refreshDay, setMode, setSettings, rate, undo, restore, restoreAll, startExtra }
+  return {
+    saved,
+    ready,
+    undoHistory,
+    lastRating,
+    progress,
+    studiedCount,
+    dailyCount,
+    extraCount,
+    current,
+    initialize,
+    refreshDay,
+    setMode,
+    setSettings,
+    rate,
+    undo,
+    restore,
+    restoreAll,
+    startExtra,
+  }
 })

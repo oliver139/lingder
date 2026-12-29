@@ -10,8 +10,15 @@ function setup(mastered = ['ja-hiragana-a']) {
   return mount(MasteredCollection, {
     props: { mode: 'ja', mastered },
     global: {
-      mocks: { $t: (key: string) => key },
-      stubs: { UButton: defineComponent({ props: ['color', 'variant'], template: '<button :data-color="color"><slot /></button>' }) },
+      mocks: {
+        $t: (key: string) => key,
+      },
+      stubs: {
+        UButton: defineComponent({
+          props: ['color', 'variant'],
+          template: '<button :data-color="color"><slot /></button>',
+        }),
+      },
     },
   })
 }
@@ -61,19 +68,32 @@ describe('clear mastered confirmation', () => {
     await wrapper.get('details').trigger('toggle')
     expect(clearButton(wrapper).text()).toBe('study.clearMastered')
     await clearButton(wrapper).trigger('click')
-    await wrapper.setProps({ mode: 'tw', mastered: ['tw-3105'] })
+    await wrapper.setProps({
+      mode: 'tw',
+      mastered: ['tw-3105'],
+    })
     expect(wrapper.emitted('restoreAll')).toBeUndefined()
-    await wrapper.setProps({ mode: 'ja', mastered: ['ja-hiragana-a'] })
+    await wrapper.setProps({
+      mode: 'ja',
+      mastered: ['ja-hiragana-a'],
+    })
     expect(clearButton(wrapper).text()).toBe('study.clearMastered')
     await clearButton(wrapper).trigger('click')
-    await wrapper.setProps({ mastered: ['ja-hiragana-a', 'ja-hiragana-i'] })
+    await wrapper.setProps({
+      mastered: ['ja-hiragana-a', 'ja-hiragana-i'],
+    })
     expect(clearButton(wrapper).text()).toBe('study.clearMastered')
   })
 
   it('prevents held keys from triggering the confirmation click', async () => {
     const wrapper = setup()
     await clearButton(wrapper).trigger('click')
-    const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, cancelable: true, bubbles: true })
+    const repeat = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      repeat: true,
+      cancelable: true,
+      bubbles: true,
+    })
     clearButton(wrapper).element.dispatchEvent(repeat)
     expect(repeat.defaultPrevented).toBe(true)
     expect(wrapper.emitted('restoreAll')).toBeUndefined()

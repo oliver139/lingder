@@ -49,7 +49,9 @@ export function useCardGesture(target: Readonly<ShallowRef<HTMLElement | null>>,
     if (distance >= 70) {
       offset.value = { x, y }
       moved.value = true
-      rate(Math.abs(x) >= Math.abs(y) ? 'review' : 'mastered')
+      rate(Math.abs(x) >= Math.abs(y)
+        ? 'review'
+        : 'mastered')
     } else {
       cancel()
     }

@@ -7,7 +7,9 @@ export function useStudyModeQuery(applyMode: (mode: StudyMode) => void) {
   // Run after mounted persistence has restored the cards, and keep SSG hydration stable.
   onMounted(() => {
     watch(() => route.query.mode, (value) => {
-      const mode = value === 'jp' ? 'ja' : value
+      const mode = value === 'jp'
+        ? 'ja'
+        : value
       if (mode === 'ja' || mode === 'tw') {
         applyMode(mode)
         const query = { ...route.query }

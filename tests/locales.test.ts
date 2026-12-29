@@ -6,14 +6,24 @@ import zhHant from '@/i18n/locales/zh-Hant.json'
 
 function flatten(messages: Record<string, unknown>, prefix = ''): Record<string, string> {
   return Object.fromEntries(Object.entries(messages).flatMap(([key, value]) => {
-    const path = prefix ? `${prefix}.${key}` : key
-    return typeof value === 'string' ? [[path, value]] : Object.entries(flatten(value as Record<string, unknown>, path))
+    const path = prefix
+      ? `${prefix}.${key}`
+      : key
+    return typeof value === 'string'
+      ? [
+          [path, value],
+        ]
+      : Object.entries(flatten(value as Record<string, unknown>, path))
   }))
 }
 
 describe('interface translations', () => {
   const source = flatten(en)
-  it.each([['zh-Hant', zhHant], ['zh-Hans', zhHans], ['ja', ja]] as const)('%s provides every message and preserves interpolation', (_locale, messages) => {
+  it.each([
+    ['zh-Hant', zhHant],
+    ['zh-Hans', zhHans],
+    ['ja', ja],
+  ] as const)('%s provides every message and preserves interpolation', (_locale, messages) => {
     const translated = flatten(messages)
     expect(Object.keys(translated).sort()).toEqual(Object.keys(source).sort())
     for (const [key, value] of Object.entries(source)) {

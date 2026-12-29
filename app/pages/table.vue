@@ -9,23 +9,61 @@ const { play, stop, loading, playing, error } = usePronunciationAudio()
 const selectedId = shallowRef<string>()
 const mode = computed(() => store.saved.mode)
 const kanaRows = [
-  { id: 'vowels', readings: ['a', 'i', 'u', 'e', 'o'] },
-  { id: 'k', readings: ['ka', 'ki', 'ku', 'ke', 'ko'] },
-  { id: 's', readings: ['sa', 'shi', 'su', 'se', 'so'] },
-  { id: 't', readings: ['ta', 'chi', 'tsu', 'te', 'to'] },
-  { id: 'n', readings: ['na', 'ni', 'nu', 'ne', 'no'] },
-  { id: 'h', readings: ['ha', 'hi', 'fu', 'he', 'ho'] },
-  { id: 'm', readings: ['ma', 'mi', 'mu', 'me', 'mo'] },
-  { id: 'y', readings: ['ya', 'yu', 'yo'] },
-  { id: 'r', readings: ['ra', 'ri', 'ru', 're', 'ro'] },
-  { id: 'w', readings: ['wa', 'wi', 'we', 'wo'] },
-  { id: 'nasal', readings: ['n'] },
+  {
+    id: 'vowels',
+    readings: ['a', 'i', 'u', 'e', 'o'],
+  },
+  {
+    id: 'k',
+    readings: ['ka', 'ki', 'ku', 'ke', 'ko'],
+  },
+  {
+    id: 's',
+    readings: ['sa', 'shi', 'su', 'se', 'so'],
+  },
+  {
+    id: 't',
+    readings: ['ta', 'chi', 'tsu', 'te', 'to'],
+  },
+  {
+    id: 'n',
+    readings: ['na', 'ni', 'nu', 'ne', 'no'],
+  },
+  {
+    id: 'h',
+    readings: ['ha', 'hi', 'fu', 'he', 'ho'],
+  },
+  {
+    id: 'm',
+    readings: ['ma', 'mi', 'mu', 'me', 'mo'],
+  },
+  {
+    id: 'y',
+    readings: ['ya', 'yu', 'yo'],
+  },
+  {
+    id: 'r',
+    readings: ['ra', 'ri', 'ru', 're', 'ro'],
+  },
+  {
+    id: 'w',
+    readings: ['wa', 'wi', 'we', 'wo'],
+  },
+  {
+    id: 'nasal',
+    readings: ['n'],
+  },
 ]
 const groupedDecks = studyDecks.map(deck => ({
   ...deck,
   groups: deck.mode === 'ja'
-    ? kanaRows.map(row => ({ id: row.id, cards: row.readings.flatMap(reading => deck.cards.filter(card => card.reading === reading)) }))
-    : [{ id: 'zhuyin', cards: deck.cards }],
+    ? kanaRows.map(row => ({
+        id: row.id,
+        cards: row.readings.flatMap(reading => deck.cards.filter(card => card.reading === reading)),
+      }))
+    : [
+        { id: 'zhuyin', cards: deck.cards },
+      ],
 }))
 const visibleDecks = computed(() => groupedDecks.filter(deck => deck.mode === mode.value))
 

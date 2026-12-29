@@ -32,13 +32,23 @@ afterEach(() => vi.restoreAllMocks())
 async function setup(url: string) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:pathMatch(.*)*', component: Screen }],
+    routes: [
+      { path: '/:pathMatch(.*)*', component: Screen },
+    ],
   })
   await router.push('/table/')
   await router.push(url)
-  const wrapper = mount(Screen, { global: { plugins: [router] } })
+  const wrapper = mount(Screen, {
+    global: {
+      plugins: [router],
+    },
+  })
   await flushPromises()
-  return { wrapper, router, store: useStudyStore() }
+  return {
+    wrapper,
+    router,
+    store: useStudyStore(),
+  }
 }
 
 function remember(mode: StudyMode) {
@@ -50,7 +60,15 @@ function remember(mode: StudyMode) {
 }
 
 describe('shareable study mode', () => {
-  it.each(['/', '/en/', '/zh-Hant/', '/zh-Hans/', '/ja/', '/table/', '/en/table/'])('remembers and removes the URL mode on %s', async (path) => {
+  it.each([
+    '/',
+    '/en/',
+    '/zh-Hant/',
+    '/zh-Hans/',
+    '/ja/',
+    '/table/',
+    '/en/table/',
+  ])('remembers and removes the URL mode on %s', async (path) => {
     remember('ja')
     const { wrapper, router, store } = await setup(`${path}?mode=tw`)
     expect(wrapper.get('output').text()).toBe('tw')
@@ -73,7 +91,16 @@ describe('shareable study mode', () => {
     expect(router.currentRoute.value.fullPath).toBe(path)
   })
 
-  it.each(['', '?mode', '?mode=', '?mode=invalid', '?mode=JA', '?mode=ja&mode=tw', '?mode=ja&mode=ja', '?mode=jp&mode=ja'])('keeps the saved choice for missing or ambiguous mode %s', async (query) => {
+  it.each([
+    '',
+    '?mode',
+    '?mode=',
+    '?mode=invalid',
+    '?mode=JA',
+    '?mode=ja&mode=tw',
+    '?mode=ja&mode=ja',
+    '?mode=jp&mode=ja',
+  ])('keeps the saved choice for missing or ambiguous mode %s', async (query) => {
     remember('tw')
     const { wrapper } = await setup(`/en/${query}`)
     expect(wrapper.get('output').text()).toBe('tw')
@@ -115,7 +142,9 @@ describe('shareable study mode', () => {
     store.setMode('ja')
     const progress = JSON.parse(JSON.stringify(store.saved.modes))
 
-    await router.push({ query: { mode: 'tw', visit: 'second' } })
+    await router.push({
+      query: { mode: 'tw', visit: 'second' },
+    })
     await flushPromises()
     expect(wrapper.get('output').text()).toBe('tw')
     expect(router.currentRoute.value.query).toEqual({ visit: 'second' })
@@ -133,11 +162,15 @@ describe('shareable study mode', () => {
     const { router, store } = await setup('/en/?mode=ja')
     store.rate(store.current!.id, 'mastered')
     const rating = store.lastRating
-    await router.push({ query: { mode: 'ja', source: 'friend' } })
+    await router.push({
+      query: { mode: 'ja', source: 'friend' },
+    })
     await flushPromises()
     expect(store.lastRating).toBe(rating)
     expect(router.currentRoute.value.query).toEqual({ source: 'friend' })
-    await router.push({ query: { mode: 'tw' } })
+    await router.push({
+      query: { mode: 'tw' },
+    })
     await nextTick()
     expect(store.lastRating).toBeNull()
   })
@@ -204,7 +237,9 @@ describe('shareable study mode', () => {
   it('stops reacting to URLs after leaving the page', async () => {
     const { wrapper, router, store } = await setup('/en/?mode=ja')
     wrapper.unmount()
-    await router.push({ query: { mode: 'tw' } })
+    await router.push({
+      query: { mode: 'tw' },
+    })
     expect(store.saved.mode).toBe('ja')
   })
 

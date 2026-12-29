@@ -36,7 +36,9 @@ beforeEach(() => {
   vi.stubGlobal('useStudyPersistence', useStudyPersistence)
   vi.stubGlobal('useStudyModeQuery', useStudyModeQuery)
   vi.stubGlobal('useRoute', () => ({ path: '/en/', query: {}, hash: '' }))
-  vi.stubGlobal('useRouter', () => ({ replace: vi.fn() }))
+  vi.stubGlobal('useRouter', () => ({
+    replace: vi.fn(),
+  }))
   vi.stubGlobal('useCardGesture', useCardGesture)
   vi.stubGlobal('usePronunciationAudio', usePronunciationAudio)
   vi.stubGlobal('useI18n', () => ({ t }))
@@ -48,10 +50,26 @@ function screen() {
   return mount(IndexPage, {
     global: {
       mocks: { $t: t },
-      components: { MasteredCollection, ModeSelector, RatingControls, StudyCard, StudyComplete, StudySettings },
+      components: {
+        MasteredCollection,
+        ModeSelector,
+        RatingControls,
+        StudyCard,
+        StudyComplete,
+        StudySettings,
+      },
       stubs: {
         ThemeToggler: true,
-        UButton: defineComponent({ props: ['disabled', 'icon', 'color', 'variant', 'size'], template: '<button :disabled="disabled"><slot /></button>' }),
+        UButton: defineComponent({
+          props: [
+            'disabled',
+            'icon',
+            'color',
+            'variant',
+            'size',
+          ],
+          template: '<button :disabled="disabled"><slot /></button>',
+        }),
       },
     },
   })

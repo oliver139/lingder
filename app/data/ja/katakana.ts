@@ -47,6 +47,16 @@ export default [
   { id: 'ja-katakana-wa', prompt: 'ワ', reading: 'wa' },
   { id: 'ja-katakana-wo', prompt: 'ヲ', reading: 'wo' },
   { id: 'ja-katakana-n', prompt: 'ン', reading: 'n' },
-  { id: 'ja-katakana-wi', prompt: 'ヰ', reading: 'wi', historical: true },
-  { id: 'ja-katakana-we', prompt: 'ヱ', reading: 'we', historical: true },
+  {
+    id: 'ja-katakana-wi',
+    prompt: 'ヰ',
+    reading: 'wi',
+    historical: true,
+  },
+  {
+    id: 'ja-katakana-we',
+    prompt: 'ヱ',
+    reading: 'we',
+    historical: true,
+  },
 ] satisfies readonly StudyCard[]

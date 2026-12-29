@@ -22,9 +22,17 @@ export const pronunciationRecordings: readonly PronunciationRecording[] = manife
 export const pronunciationByCard: Readonly<Record<string, PronunciationRecording>> = Object.fromEntries(
   pronunciationRecordings.flatMap(recording => recording.mode === 'ja'
     ? ['hiragana', 'katakana'].map(script => [`ja-${script}-${recording.id.slice(3)}`, recording])
-    : [[`tw-zhuyin-${recording.id.slice(3)}`, recording]]),
+    : [
+        [`tw-zhuyin-${recording.id.slice(3)}`, recording],
+      ]),
 )
 export const pronunciationGroups: readonly { mode: StudyMode, recordings: readonly PronunciationRecording[] }[] = [
-  { mode: 'ja', recordings: pronunciationRecordings.filter(recording => recording.mode === 'ja') },
-  { mode: 'tw', recordings: pronunciationRecordings.filter(recording => recording.mode === 'tw') },
+  {
+    mode: 'ja',
+    recordings: pronunciationRecordings.filter(recording => recording.mode === 'ja'),
+  },
+  {
+    mode: 'tw',
+    recordings: pronunciationRecordings.filter(recording => recording.mode === 'tw'),
+  },
 ]

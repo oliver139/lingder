@@ -5,7 +5,15 @@ import DefaultLayout from '@/layouts/default.vue'
 
 const navigateTo = vi.fn()
 vi.stubGlobal('navigateTo', navigateTo)
-vi.stubGlobal('useI18n', () => ({ locale: 'en', locales: [{ code: 'zh-Hant', name: '繁體中文' }, { code: 'zh-Hans', name: '簡体中文' }, { code: 'en', name: 'English' }, { code: 'ja', name: '日本語' }] }))
+vi.stubGlobal('useI18n', () => ({
+  locale: 'en',
+  locales: [
+    { code: 'zh-Hant', name: '繁體中文' },
+    { code: 'zh-Hans', name: '簡体中文' },
+    { code: 'en', name: 'English' },
+    { code: 'ja', name: '日本語' },
+  ],
+}))
 vi.stubGlobal('useRoute', () => ({ name: 'index___en' }))
 vi.stubGlobal('useRouteBaseName', () => () => 'index')
 
@@ -15,10 +23,14 @@ describe('starter', () => {
     ['/table?from=menu#top', '/zh-Hant/table?from=menu#top'],
     ['/zh-Hant/table?from=menu#top', '/zh-Hant/table?from=menu#top'],
   ])('renders the layout and selects Traditional Chinese explicitly from %s', (defaultPath, expectedPath) => {
-    vi.stubGlobal('useSwitchLocalePath', () => (code: string) => code === 'zh-Hant' ? defaultPath : `/${code}/?from=menu#top`)
+    vi.stubGlobal('useSwitchLocalePath', () => (code: string) => code === 'zh-Hant'
+      ? defaultPath
+      : `/${code}/?from=menu#top`)
     const wrapper = mount(DefaultLayout, {
       global: {
-        mocks: { $t: (key: string) => key },
+        mocks: {
+          $t: (key: string) => key,
+        },
         stubs: {
           UHeader: defineComponent({ template: '<header><slot name="left" /><slot name="right" /></header>' }),
           UMain: defineComponent({ template: '<main><slot /></main>' }),
@@ -26,7 +38,17 @@ describe('starter', () => {
           NuxtLinkLocale: true,
           ThemeToggler: true,
           AudioCredits: true,
-          USelect: defineComponent({ name: 'USelect', props: ['items', 'modelValue', 'labelKey', 'valueKey'], emits: ['update:modelValue'], template: '<div />' }),
+          USelect: defineComponent({
+            name: 'USelect',
+            props: [
+              'items',
+              'modelValue',
+              'labelKey',
+              'valueKey',
+            ],
+            emits: ['update:modelValue'],
+            template: '<div />',
+          }),
         },
       },
       slots: {

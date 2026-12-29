@@ -4,7 +4,16 @@ import { page } from 'vitest/browser'
 import { defineComponent } from 'vue'
 import DefaultLayout from '@/layouts/default.vue'
 
-vi.stubGlobal('useI18n', () => ({ locale: 'en', locales: [{ code: 'zh-Hant', name: '繁體中文' }, { code: 'zh-Hans', name: '簡体中文' }, { code: 'en', name: 'English' }, { code: 'ja', name: '日本語' }], setLocale: vi.fn() }))
+vi.stubGlobal('useI18n', () => ({
+  locale: 'en',
+  locales: [
+    { code: 'zh-Hant', name: '繁體中文' },
+    { code: 'zh-Hans', name: '簡体中文' },
+    { code: 'en', name: 'English' },
+    { code: 'ja', name: '日本語' },
+  ],
+  setLocale: vi.fn(),
+}))
 vi.stubGlobal('useSwitchLocalePath', () => (code: string) => `/${code}/`)
 vi.stubGlobal('navigateTo', vi.fn())
 vi.stubGlobal('useRoute', () => ({ name: 'index___en' }))
@@ -13,7 +22,9 @@ vi.stubGlobal('useRouteBaseName', () => () => 'index')
 it('renders slotted content with working browser input and focus', async () => {
   await render(DefaultLayout, {
     global: {
-      mocks: { $t: (key: string) => key },
+      mocks: {
+        $t: (key: string) => key,
+      },
       stubs: {
         UHeader: defineComponent({ template: '<header><slot name="left" /><slot name="right" /></header>' }),
         UMain: defineComponent({ template: '<main><slot /></main>' }),

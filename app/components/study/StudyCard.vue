@@ -33,7 +33,10 @@ const recording = computed(() => pronunciationByCard[props.card.id])
 onMounted(() => {
   if (recording.value) pronunciation.preload(recording.value.src)
 })
-const cards = computed(() => [{ ...props.card, deck: props.deck }, ...(props.upcoming ?? []).slice(0, 2)].map((card, index) => ({
+const cards = computed(() => [
+  { ...props.card, deck: props.deck },
+  ...(props.upcoming ?? []).slice(0, 2),
+].map((card, index) => ({
   ...card,
   showReading: props.readingDisplay === 'visible' || (index === 0 && revealed.value),
 })))
@@ -45,8 +48,12 @@ const { offset, dragging, moved, cancel } = useCardGesture(surface, rate, () => 
 function opacityAt(x: number, y: number, bounds: DOMRect) {
   const centerX = bounds.left + bounds.width / 2
   const centerY = bounds.top + bounds.height / 2
-  const horizontalEdge = x < 0 ? centerX : window.innerWidth - centerX
-  const verticalEdge = y < 0 ? centerY : window.innerHeight - centerY
+  const horizontalEdge = x < 0
+    ? centerX
+    : window.innerWidth - centerX
+  const verticalEdge = y < 0
+    ? centerY
+    : window.innerHeight - centerY
   const horizontalStart = Math.max(0, horizontalEdge - window.innerWidth * 0.3)
   const verticalStart = Math.max(0, verticalEdge - window.innerHeight * 0.3)
   const horizontal = Math.max(0, Math.abs(x) - horizontalStart) / Math.max(1, horizontalEdge + bounds.width / 2 - horizontalStart)
@@ -74,13 +81,25 @@ async function rate(rating: Rating, direction?: { x: number, y: number }) {
   let exit: { x: number, y: number } | undefined
   if (element?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const origin = { ...offset.value }
-    const vector = direction ?? (Math.hypot(origin.x, origin.y) ? origin : rating === 'review' ? { x: 1, y: 0 } : { x: 0, y: -1 })
+    const vector = direction ?? (Math.hypot(origin.x, origin.y)
+      ? origin
+      : rating === 'review'
+        ? { x: 1, y: 0 }
+        : { x: 0, y: -1 })
     const length = Math.hypot(vector.x, vector.y)
     const bounds = element.getBoundingClientRect()
     const margin = Math.hypot(element.offsetWidth, element.offsetHeight) / 2
     // Continue to the first viewport edge along the swipe, allowing for rotation.
-    const horizontal = vector.x === 0 ? Infinity : (vector.x > 0 ? window.innerWidth - bounds.left + margin : bounds.right + margin) * length / Math.abs(vector.x)
-    const vertical = vector.y === 0 ? Infinity : (vector.y > 0 ? window.innerHeight - bounds.top + margin : bounds.bottom + margin) * length / Math.abs(vector.y)
+    const horizontal = vector.x === 0
+      ? Infinity
+      : (vector.x > 0
+          ? window.innerWidth - bounds.left + margin
+          : bounds.right + margin) * length / Math.abs(vector.x)
+    const vertical = vector.y === 0
+      ? Infinity
+      : (vector.y > 0
+          ? window.innerHeight - bounds.top + margin
+          : bounds.bottom + margin) * length / Math.abs(vector.y)
     const distance = Math.max(0, Math.min(horizontal, vertical))
     const x = origin.x + vector.x / length * distance
     const y = origin.y + vector.y / length * distance
@@ -183,19 +202,41 @@ watch(() => props.readingDisplay, () => {
 })
 
 function keydown(event: KeyboardEvent) {
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+  if ([
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+  ].includes(event.key)) {
     keyboardFocus.value = false
   }
   if (committed.value || event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(event.key)) {
+  if ([
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+    ' ',
+    'Enter',
+  ].includes(event.key)) {
     event.preventDefault()
   }
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    rate('review', { x: event.key === 'ArrowLeft' ? -1 : 1, y: 0 })
+    rate('review', {
+      x: event.key === 'ArrowLeft'
+        ? -1
+        : 1,
+      y: 0,
+    })
   } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-    rate('mastered', { x: 0, y: event.key === 'ArrowUp' ? -1 : 1 })
+    rate('mastered', {
+      x: 0,
+      y: event.key === 'ArrowUp'
+        ? -1
+        : 1,
+    })
   } else if (event.key === ' ' || event.key === 'Enter') {
     revealed.value = true
   }

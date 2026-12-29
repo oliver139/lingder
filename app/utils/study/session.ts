@@ -6,16 +6,35 @@ export function localDay(date = new Date()): string {
 }
 
 export function emptySession(day: string): StudySession {
-  return { day, completed: [], queue: [], extra: false, extraCompleted: 0, extraSeen: [] }
+  return {
+    day,
+    completed: [],
+    queue: [],
+    extra: false,
+    extraCompleted: 0,
+    extraSeen: [],
+  }
 }
 
 export function initialStudy(): SavedStudy {
   const mode = (): ModeProgress => ({
-    settings: { script: 'both', historical: false, goal: 10, reading: 'visible' },
+    settings: {
+      script: 'both',
+      historical: false,
+      goal: 10,
+      reading: 'visible',
+    },
     mastered: [],
     session: emptySession(''),
   })
-  return { version: 1, mode: 'ja', modes: { ja: mode(), tw: mode() } }
+  return {
+    version: 1,
+    mode: 'ja',
+    modes: {
+      ja: mode(),
+      tw: mode(),
+    },
+  }
 }
 
 export function eligibleIds(mode: StudyMode, progress: ModeProgress): string[] {
@@ -27,7 +46,9 @@ export function eligibleIds(mode: StudyMode, progress: ModeProgress): string[] {
 }
 
 export function randomBatch(ids: readonly string[], count: number, random = Math.random): string[] {
-  const shuffled = [...new Set(ids)]
+  const shuffled = [
+    ...new Set(ids),
+  ]
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
     ;[shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!]
@@ -37,15 +58,27 @@ export function randomBatch(ids: readonly string[], count: number, random = Math
 
 // Preserve the existing order across reloads and fill only the missing slots.
 export function reconcileSession(mode: StudyMode, progress: ModeProgress, day: string): StudySession {
-  const session = progress.session.day === day ? progress.session : emptySession(day)
+  const session = progress.session.day === day
+    ? progress.session
+    : emptySession(day)
   const seen = session.extra ? session.extraSeen : session.completed
   const eligible = eligibleIds(mode, progress).filter(id => !seen.includes(id))
   const studied = session.completed.length + session.extraCompleted
   // An extra batch keeps its original size, including across goal changes and reloads.
   // Only a fresh batch (no queued or seen cards) uses the current goal.
-  const extraRemaining = session.queue.length || session.extraSeen.length ? session.queue.length : progress.settings.goal
-  const remaining = session.extra ? extraRemaining : Math.max(0, progress.settings.goal - studied)
+  const extraRemaining = session.queue.length || session.extraSeen.length
+    ? session.queue.length
+    : progress.settings.goal
+  const remaining = session.extra
+    ? extraRemaining
+    : Math.max(0, progress.settings.goal - studied)
   const retained = session.queue.filter(id => eligible.includes(id)).slice(0, remaining)
   const added = randomBatch(eligible.filter(id => !retained.includes(id)), remaining - retained.length)
-  return { ...session, queue: [...retained, ...added] }
+  return {
+    ...session,
+    queue: [
+      ...retained,
+      ...added,
+    ],
+  }
 }

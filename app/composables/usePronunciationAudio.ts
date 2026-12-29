@@ -84,5 +84,12 @@ export function usePronunciationAudio() {
     audio.value = null
   })
 
-  return { preload, play, stop, loading, playing, error }
+  return {
+    preload,
+    play,
+    stop,
+    loading,
+    playing,
+    error,
+  }
 }

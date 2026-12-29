@@ -35,7 +35,9 @@ beforeEach(() => {
   vi.stubGlobal('useStudyPersistence', useStudyPersistence)
   vi.stubGlobal('useStudyModeQuery', useStudyModeQuery)
   vi.stubGlobal('useRoute', () => ({ path: '/en/', query: {}, hash: '' }))
-  vi.stubGlobal('useRouter', () => ({ replace: vi.fn() }))
+  vi.stubGlobal('useRouter', () => ({
+    replace: vi.fn(),
+  }))
   vi.stubGlobal('useCardGesture', useCardGesture)
   vi.stubGlobal('usePronunciationAudio', usePronunciationAudio)
   vi.stubGlobal('useI18n', () => ({ t }))
@@ -58,10 +60,26 @@ async function setup(completed = false, exhausted = false, returning = false) {
   await render(IndexPage, {
     global: {
       mocks: { $t: t },
-      components: { StudyCard, StudyComplete, RatingControls, ModeSelector, StudySettings, MasteredCollection },
+      components: {
+        StudyCard,
+        StudyComplete,
+        RatingControls,
+        ModeSelector,
+        StudySettings,
+        MasteredCollection,
+      },
       stubs: {
         UIcon: true,
-        UButton: defineComponent({ props: ['disabled', 'icon', 'color', 'variant', 'size'], template: '<button :disabled="disabled"><slot /></button>' }),
+        UButton: defineComponent({
+          props: [
+            'disabled',
+            'icon',
+            'color',
+            'variant',
+            'size',
+          ],
+          template: '<button :disabled="disabled"><slot /></button>',
+        }),
       },
     },
   })
@@ -96,7 +114,11 @@ it('focuses Extra practice when reopening a completed daily session', async () =
 })
 
 it('focuses the requested Zhuyin card after overriding saved Japanese mode', async () => {
-  vi.stubGlobal('useRoute', () => ({ path: '/en/', query: { mode: 'tw' }, hash: '' }))
+  vi.stubGlobal('useRoute', () => ({
+    path: '/en/',
+    query: { mode: 'tw' },
+    hash: '',
+  }))
   const store = await setup()
   expect(store.saved.mode).toBe('tw')
   await expect.element(page.getByRole('button', { name: /card: / })).toHaveFocus()

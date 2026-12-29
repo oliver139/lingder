@@ -13,7 +13,12 @@ describe('localized page metadata', () => {
   it('updates titles, descriptions and images when the page or language changes', () => {
     const locale = ref<'en' | 'ja' | 'zh-Hant' | 'zh-Hans'>('en')
     const page = ref('index')
-    const messages = { en, ja, 'zh-Hant': zhHant, 'zh-Hans': zhHans }
+    const messages = {
+      en,
+      ja,
+      'zh-Hant': zhHant,
+      'zh-Hans': zhHans,
+    }
     const seo = vi.fn()
     vi.stubGlobal('useI18n', () => ({
       locale,
@@ -22,7 +27,9 @@ describe('localized page metadata', () => {
     vi.stubGlobal('useRoute', () => ({}))
     vi.stubGlobal('useRouteBaseName', () => () => page.value)
     vi.stubGlobal('useSiteConfig', () => ({ url: 'https://lingder.olimak.dev', name: 'Lingder' }))
-    vi.stubGlobal('useRuntimeConfig', () => ({ public: { siteDescription: '', siteImage: '' } }))
+    vi.stubGlobal('useRuntimeConfig', () => ({
+      public: { siteDescription: '', siteImage: '' },
+    }))
     vi.stubGlobal('useHead', vi.fn())
     vi.stubGlobal('useSeoMeta', seo)
     vi.stubGlobal('useSchemaOrg', vi.fn())

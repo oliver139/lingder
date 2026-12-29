@@ -4,9 +4,15 @@ const route = useRoute()
 const routeBaseName = useRouteBaseName()
 const site = useSiteConfig()
 const config = useRuntimeConfig()
-const page = computed(() => routeBaseName(route) === 'table' ? 'table' : 'cards')
+const page = computed(() => routeBaseName(route) === 'table'
+  ? 'table'
+  : 'cards')
 const title = computed(() => [
-  ...(page.value === 'table' ? [t('seo.table.title')] : []),
+  ...(page.value === 'table'
+    ? [
+        t('seo.table.title'),
+      ]
+    : []),
   site.name,
   t('seo.cards.title'),
 ].join(' | '))

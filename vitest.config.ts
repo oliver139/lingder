@@ -5,7 +5,9 @@ import { configDefaults, defineConfig } from 'vitest/config'
 
 // Adapted from https://github.com/vueuse/vueuse/blob/main/vitest.config.ts
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./app', import.meta.url)),

@@ -12,7 +12,9 @@ describe('nuxt theme toggle', () => {
     expect(mode.preference).toBe('system')
     expect(start).toHaveBeenCalledOnce()
     await start.mock.calls[0]![0]()
-    expect(mode.preference).toBe(value === 'dark' ? 'light' : 'dark')
+    expect(mode.preference).toBe(value === 'dark'
+      ? 'light'
+      : 'dark')
   })
 
   it.each([true, false])('switches directly with reduced motion or unsupported API (supported=%s)', (supported) => {
@@ -20,7 +22,10 @@ describe('nuxt theme toggle', () => {
     const start = vi.fn()
     vi.stubGlobal('useColorMode', () => mode)
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
-    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: supported ? start : undefined })
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: supported ? start : undefined,
+    })
     toggleDark()
     expect(mode.preference).toBe('light')
     expect(start).not.toHaveBeenCalled()

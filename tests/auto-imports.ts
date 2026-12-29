@@ -5,6 +5,19 @@ import { defineStore } from 'pinia'
 import { vi } from 'vitest'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
-for (const [name, value] of Object.entries({ defineStore, ref, shallowRef, computed, watch, onBeforeUnmount, onMounted, nextTick, useTemplateRef, useEventListener, useIntervalFn, useTimeoutFn })) {
+for (const [name, value] of Object.entries({
+  defineStore,
+  ref,
+  shallowRef,
+  computed,
+  watch,
+  onBeforeUnmount,
+  onMounted,
+  nextTick,
+  useTemplateRef,
+  useEventListener,
+  useIntervalFn,
+  useTimeoutFn,
+})) {
   vi.stubGlobal(name, value)
 }

@@ -38,7 +38,9 @@ beforeEach(() => {
   vi.stubGlobal('useStudyStore', useStudyStore)
   vi.stubGlobal('useStudyPersistence', useStudyPersistence)
   vi.stubGlobal('useRoute', () => ({ path: '/en/table/', query: {}, hash: '' }))
-  vi.stubGlobal('useRouter', () => ({ replace: vi.fn() }))
+  vi.stubGlobal('useRouter', () => ({
+    replace: vi.fn(),
+  }))
 })
 afterEach(() => vi.stubGlobal('Audio', originalAudio))
 
@@ -46,8 +48,17 @@ function render() {
   return mount(TestPage, {
     global: {
       components: { ModeSelector },
-      mocks: { $t: (key: string, params?: { script: string, character: string }) => params ? `${params.script} ${params.character}` : key },
-      stubs: { UButton: defineComponent({ props: ['icon', 'variant', 'ui'], template: '<button type="button" :data-icon="icon"><slot /></button>' }) },
+      mocks: {
+        $t: (key: string, params?: { script: string, character: string }) => params
+          ? `${params.script} ${params.character}`
+          : key,
+      },
+      stubs: {
+        UButton: defineComponent({
+          props: ['icon', 'variant', 'ui'],
+          template: '<button type="button" :data-icon="icon"><slot /></button>',
+        }),
+      },
     },
   })
 }
@@ -68,7 +79,11 @@ describe('pronunciation test page', () => {
   })
 
   it('remembers the requested language without loading audio or resetting card progress', async () => {
-    vi.stubGlobal('useRoute', () => ({ path: '/en/table/', query: { mode: 'tw' }, hash: '' }))
+    vi.stubGlobal('useRoute', () => ({
+      path: '/en/table/',
+      query: { mode: 'tw' },
+      hash: '',
+    }))
     const store = useStudyStore()
     store.initialize(null)
     store.rate(store.current!.id, 'mastered')

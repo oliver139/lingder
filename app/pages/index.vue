@@ -20,7 +20,10 @@ const exhausted = computed(() => eligibleIds(store.saved.mode, store.progress).l
 const canUndo = computed(() => store.lastRating?.mode === store.saved.mode)
 const dailyPercent = computed(() => store.dailyCount / store.progress.settings.goal * 100)
 
-watch([() => store.ready, () => store.current?.id], async ([ready, id], [wasReady, previous]) => {
+watch([
+  () => store.ready,
+  () => store.current?.id,
+], async ([ready, id], [wasReady, previous]) => {
   if (!ready) {
     return
   }
@@ -39,7 +42,9 @@ watch([() => store.ready, () => store.current?.id], async ([ready, id], [wasRead
 
 function rate(id: string, rating: Rating, exit?: { x: number, y: number }) {
   store.rate(id, rating, exit)
-  announcement.value = t(rating === 'mastered' ? 'study.ratedMastered' : 'study.ratedReview')
+  announcement.value = t(rating === 'mastered'
+    ? 'study.ratedMastered'
+    : 'study.ratedReview')
 }
 
 function rateCurrent(rating: Rating) {

@@ -11,7 +11,17 @@ import { eligibleIds, initialStudy, localDay, randomBatch } from '@/utils/study/
 beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2026, 9, 31, 12))
-  for (const [name, value] of Object.entries({ useStudyStore, defineStore, ref, shallowRef, computed, watch, onMounted, useEventListener, useIntervalFn })) {
+  for (const [name, value] of Object.entries({
+    useStudyStore,
+    defineStore,
+    ref,
+    shallowRef,
+    computed,
+    watch,
+    onMounted,
+    useEventListener,
+    useIntervalFn,
+  })) {
     vi.stubGlobal(name, value)
   }
   setActivePinia(createPinia())
@@ -126,9 +136,15 @@ describe('daily study store', () => {
     const store = initialized()
     const original = JSON.parse(JSON.stringify(store.progress))
     const ids = store.progress.session.queue.slice(0, 3)
-    const exits = [{ x: -900, y: 0 }, { x: 0, y: 800 }, { x: 900, y: 0 }]
+    const exits = [
+      { x: -900, y: 0 },
+      { x: 0, y: 800 },
+      { x: 900, y: 0 },
+    ]
     for (const [index, id] of ids.entries()) {
-      store.rate(id, index === 1 ? 'mastered' : 'review', exits[index])
+      store.rate(id, index === 1
+        ? 'mastered'
+        : 'review', exits[index])
     }
     store.setSettings({ reading: 'reveal' })
     for (let index = 2; index >= 0; index--) {
@@ -137,7 +153,10 @@ describe('daily study store', () => {
       expect(store.dailyCount).toBe(index)
       expect(store.progress.settings.reading).toBe('reveal')
     }
-    expect(store.progress).toEqual({ ...original, settings: { ...original.settings, reading: 'reveal' } })
+    expect(store.progress).toEqual({
+      ...original,
+      settings: { ...original.settings, reading: 'reveal' },
+    })
     expect(store.undo()).toBeUndefined()
   })
 
@@ -286,7 +305,12 @@ describe('daily study store', () => {
     finishDaily(store)
     const completed = [...store.progress.session.completed]
     expect(store.studiedCount).toBe(40)
-    for (const [goal, daily, extra] of [[5, 5, 35], [10, 10, 30], [20, 20, 20], [5, 5, 35]] as const) {
+    for (const [goal, daily, extra] of [
+      [5, 5, 35],
+      [10, 10, 30],
+      [20, 20, 20],
+      [5, 5, 35],
+    ] as const) {
       store.setSettings({ goal })
       expect(store.dailyCount).toBe(daily)
       expect(store.extraCount).toBe(extra)
